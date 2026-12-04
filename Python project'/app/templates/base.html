@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A thoughtful workspace for your resume, career insights, and next opportunity.">
+  <title>{% block title %}CareerPilot{% endblock %} · AI Resume &amp; Job Matcher</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="{{ url_for('dashboard.home') }}"><span class="brand-mark">C</span> CareerPilot</a>
+      <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="{{ url_for('jobs.index') }}">Find jobs</a>
+        {% if session.get('user_id') %}
+          <a href="{{ url_for('dashboard.index') }}">Dashboard</a>
+          <a href="{{ url_for('resumes.index') }}">My resumes</a>
+          <a href="{{ url_for('jobs.tracker') }}">Applications</a>
+          <button type="button" class="nav-coach" data-coach-open aria-controls="career-coach-panel">Career coach <span>✦</span></button>
+          {% if session.get('role') == 'admin' %}<a href="{{ url_for('admin.index') }}">Admin</a>{% endif %}
+          <span class="nav-user">{{ session.get('name') }}</span>
+          <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="button button-quiet button-small" type="submit">Sign out</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}">Sign in</a>
+          <a class="button button-primary button-small" href="{{ url_for('auth.register') }}">Create account</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="container flash-stack" aria-live="polite">
+      {% for category, message in get_flashed_messages(with_categories=true) %}
+        <div class="alert alert-{{ category }}">{{ message }}<button type="button" class="alert-close" aria-label="Dismiss">×</button></div>
+      {% endfor %}
+    </div>
+    {% block content %}{% endblock %}
+  </main>
+  {% if session.get('user_id') %}
+  <div class="coach-widget" data-coach-widget data-endpoint="{{ url_for('assistant.message') }}">
+    <section class="coach-panel" id="career-coach-panel" data-coach-panel aria-label="Career coach" hidden>
+      <header class="coach-header">
+        <div class="coach-avatar">✳</div>
+        <div class="coach-heading"><strong>Your career coach</strong><span><i></i> Private · no external AI calls</span></div>
+        <button type="button" class="coach-close" data-coach-toggle aria-label="Close career coach" aria-controls="career-coach-panel">×</button>
+      </header>
+      <div class="coach-messages" data-coach-messages role="log" aria-live="polite">
+        <div class="coach-message coach-reply"><span class="coach-message-label">CAREERPILOT · LOCAL INSIGHTS</span>Hi {{ session.get('name', 'there').split(' ')[0] }}! I can help review your resume, find skill gaps, suggest roles, or prepare for an interview. What would you like to work on?</div>
+      </div>
+      <div class="coach-prompts" aria-label="Suggested questions">
+        <button type="button" data-coach-prompt="What should I improve in my resume?">Improve my resume</button>
+        <button type="button" data-coach-prompt="What skills am I missing?">Find skill gaps</button>
+        <button type="button" data-coach-prompt="Which jobs match my profile?">Explore job matches</button>
+      </div>
+      <form class="coach-form" data-coach-form>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label class="sr-only" for="coach-question">Ask a career question</label>
+        <textarea id="coach-question" name="question" rows="1" maxlength="400" placeholder="Ask about your next move…" required></textarea>
+        <button type="submit" aria-label="Send message" data-coach-send>↑</button>
+      </form>
+      <p class="coach-footnote">Rule-guided insights use your saved profile. No external AI API is called.</p>
+    </section>
+    <button type="button" class="coach-launcher" data-coach-toggle aria-expanded="false" aria-controls="career-coach-panel">
+      <span class="launcher-spark">✦</span><span>Ask your coach</span><span class="launcher-dot"></span>
+    </button>
+  </div>
+  {% endif %}
+  <footer class="site-footer">
+    <div class="container footer-inner"><a class="brand footer-brand" href="{{ url_for('dashboard.home') }}"><span class="brand-mark">C</span> CareerPilot</a><span>Make your next move with confidence.</span><span>Resume analysis is guidance, not a hiring decision.</span></div>
+  </footer>
+</body>
+</html>

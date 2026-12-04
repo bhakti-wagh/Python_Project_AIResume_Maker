@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Analyze a resume{% endblock %}
+{% block content %}
+<section class="page-section"><div class="container narrow">
+  <a class="back-link" href="{{ url_for('resumes.index') }}">← Resume library</a>
+  <div class="page-heading"><span class="eyebrow">Resume insights</span><h1>Upload your resume</h1><p>We’ll extract the text, identify skills, and share practical improvement ideas.</p></div>
+  <form method="post" enctype="multipart/form-data" class="panel upload-form" data-upload-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="upload-drop" for="resume-file"><span class="upload-icon">↑</span><strong data-file-name>Choose a resume to upload</strong><span>PDF or DOCX · up to 5 MB</span><input id="resume-file" type="file" name="resume" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required></label>
+    <div class="upload-privacy"><span>◇</span><span>Your uploaded file is stored privately and only visible to your account.</span></div>
+    <button class="button button-primary button-full" type="submit">Analyze resume <span>→</span></button>
+  </form>
+  <div class="notice-card"><strong>A quick note on scanned PDFs</strong><p>Text-based PDFs and DOCX files are supported. Scanned image-only resumes need OCR before the text can be analyzed.</p></div>
+</div></section>
+{% endblock %}

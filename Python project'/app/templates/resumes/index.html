@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}My resumes{% endblock %}
+{% block content %}
+<section class="page-section"><div class="container">
+  <div class="page-heading heading-with-action"><div><span class="eyebrow">Your documents</span><h1>Resume library</h1><p>Review your analysis and find the latest version of your story.</p></div><a class="button button-primary" href="{{ url_for('resumes.upload') }}">＋ Upload resume</a></div>
+  {% if resumes %}<div class="resume-grid">{% for resume in resumes %}<a class="resume-card" href="{{ url_for('resumes.detail', resume_id=resume.id) }}"><div class="resume-card-top"><span class="document-icon">▤</span><span class="score-badge">{{ resume.score }}<small>/100</small></span></div><h2>{{ resume.original_filename }}</h2><p>Analyzed {{ resume.created_at[:10] }}</p><div class="skill-chips">{% for skill in resume.skills[:4] %}<span>{{ skill }}</span>{% else %}<span>Analysis ready</span>{% endfor %}</div><span class="text-link">View analysis →</span></a>{% endfor %}</div>
+  {% else %}<div class="panel"><div class="empty-state"><span class="empty-icon">▤</span><h2>No resumes yet</h2><p>Upload a PDF or DOCX resume for an instant skills overview.</p><a class="button button-primary" href="{{ url_for('resumes.upload') }}">Upload your resume</a></div></div>{% endif %}
+</div></section>
+{% endblock %}

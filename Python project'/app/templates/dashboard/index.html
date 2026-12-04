@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Your dashboard{% endblock %}
+{% block content %}
+<section class="page-section"><div class="container">
+  <div class="page-heading heading-with-action"><div><span class="eyebrow"><span class="status-dot"></span> Your career workspace</span><h1>Good to see you, {{ session.get('name', '').split(' ')[0] }}.</h1><p>One clear next step can change your search. Here's where you are.</p></div><a class="button button-primary" href="{{ url_for('resumes.upload') }}">＋ Analyze a resume</a></div>
+  <div class="stat-grid">
+    <article class="stat-card stat-resume"><span class="stat-icon">▤</span><span class="stat-label">Resume snapshots</span><strong>{{ resumes|length }}</strong><span class="stat-foot">Your skills, clearly mapped</span></article>
+    <article class="stat-card stat-applications"><span class="stat-icon">↗</span><span class="stat-label">Applications</span><strong>{{ applications|length }}</strong><span class="stat-foot">Progress you can keep up with</span></article>
+    <article class="stat-card stat-opportunities"><span class="stat-icon">✳</span><span class="stat-label">Open opportunities</span><strong>{{ active_jobs }}</strong><span class="stat-foot">Fresh paths to explore</span></article>
+  </div>
+  <section class="career-banner">
+    <div class="career-banner-art" aria-hidden="true"><span>✳</span><i></i><i></i><i></i></div>
+    <div class="career-banner-copy"><span class="banner-kicker">YOUR NEXT STEP, MADE CLEARER</span><h2>{% if latest %}Your experience has a story. Let's find the right way to tell it.{% else %}Start with your story. We'll help you find the next step.{% endif %}</h2><p>Ask your private career coach about your strengths, skill gaps, or roles that fit.</p></div>
+    <button type="button" class="button button-light" data-coach-open>Talk to your coach <span>↗</span></button>
+  </section>
+  <div class="dashboard-grid">
+    <section class="panel">
+      <div class="panel-heading"><div><h2>Your latest resume</h2><p>See how your profile is shaping up.</p></div><a class="text-link" href="{{ url_for('resumes.index') }}">All resumes →</a></div>
+      {% if latest %}
+      <a class="resume-summary" href="{{ url_for('resumes.detail', resume_id=latest.id) }}">
+        <span class="document-icon">▤</span><span class="resume-summary-copy"><strong>{{ latest.original_filename }}</strong><small>Analyzed {{ latest.created_at[:10] }}</small></span><span class="score-badge">{{ latest.score }}<small>/100</small></span>
+      </a>
+      <div class="skills-row"><span class="muted">Detected skills</span><div class="skill-chips">{% for skill in latest.skills[:6] %}<span>{{ skill }}</span>{% else %}<span>No skills detected yet</span>{% endfor %}</div></div>
+      {% else %}
+      <div class="empty-state"><span class="empty-icon">▤</span><h3>Your resume story starts here</h3><p>Upload a PDF or DOCX to discover your skills and get practical feedback.</p><a class="button button-primary button-small" href="{{ url_for('resumes.upload') }}">Upload your first resume</a></div>
+      {% endif %}
+    </section>
+    <section class="panel">
+      <div class="panel-heading"><div><h2>Recommended for you</h2><p>Roles that connect to your experience.</p></div><a class="text-link" href="{{ url_for('jobs.index') }}">Browse jobs →</a></div>
+      {% if recommendations %}
+        <div class="recommend-list">{% for item in recommendations %}<a class="recommend-item" href="{{ url_for('jobs.detail', job_id=item.job.id) }}"><div class="company-icon">{{ item.job.company[0] }}</div><div class="recommend-copy"><strong>{{ item.job.title }}</strong><small>{{ item.job.company }} · {{ item.job.location }}</small></div><span class="match-percent">{{ item.score }}%</span></a>{% endfor %}</div>
+      {% else %}
+        <div class="empty-state compact"><span class="empty-icon">⌕</span><h3>See your first matches</h3><p>Upload a resume to discover relevant roles and skill gaps.</p><a class="text-link" href="{{ url_for('resumes.upload') }}">Analyze a resume →</a></div>
+      {% endif %}
+    </section>
+  </div>
+  <section class="panel applications-panel"><div class="panel-heading"><div><h2>Recent applications</h2><p>Your job search, at a glance.</p></div><a class="text-link" href="{{ url_for('jobs.tracker') }}">View tracker →</a></div>
+    {% if applications %}<div class="table-wrap"><table><thead><tr><th>Role</th><th>Company</th><th>Applied</th><th>Status</th></tr></thead><tbody>{% for item in applications[:5] %}<tr><td><a class="table-link" href="{{ url_for('jobs.detail', job_id=item.job_id) }}">{{ item.title }}</a></td><td>{{ item.company }}</td><td>{{ item.applied_at[:10] }}</td><td><span class="status-pill status-{{ item.status|lower }}">{{ item.status }}</span></td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty-inline">No applications tracked yet. Explore open roles to get started.</p>{% endif %}
+  </section>
+</div></section>
+{% endblock %}

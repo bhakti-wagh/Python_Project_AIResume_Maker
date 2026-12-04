@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Resume analysis{% endblock %}
+{% block content %}
+<section class="page-section"><div class="container">
+  <a class="back-link" href="{{ url_for('resumes.index') }}">← Resume library</a>
+  <div class="page-heading heading-with-action"><div><span class="eyebrow">Resume analysis · {{ resume.created_at[:10] }}</span><h1>{{ resume.original_filename }}</h1><p>Your skills and next-step recommendations, all in one place.</p></div><a class="button button-outline" href="{{ url_for('jobs.index') }}">Find matching jobs →</a></div>
+  <div class="analysis-grid">
+    <section class="panel score-panel"><span class="eyebrow">Resume completeness</span><div class="score-ring" style="--score: {{ resume.score }}%"><div><strong>{{ resume.score }}</strong><small>out of 100</small></div></div><p class="muted">A helpful snapshot based on detected skills, content, and common resume sections—not an assessment of your potential.</p></section>
+    <section class="panel"><div class="panel-heading"><div><h2>Skills we found</h2><p>Skills detected from the resume text.</p></div><span class="count-tag">{{ resume.skills|length }} skills</span></div><div class="skill-cloud">{% for skill in resume.skills %}<span class="skill-tag">{{ skill }}</span>{% else %}<p class="empty-inline">No catalog skills were detected. Make sure your resume has selectable text and lists tools or skills clearly.</p>{% endfor %}</div></section>
+  </div>
+  <section class="panel suggestions-panel"><div class="panel-heading"><div><h2>Ideas to strengthen your resume</h2><p>Small, practical changes to help your experience stand out.</p></div><span class="feature-icon feature-peach">✦</span></div><ul class="suggestion-list">{% for suggestion in resume.suggestions %}<li><span class="suggestion-check">✓</span>{{ suggestion }}</li>{% endfor %}</ul></section>
+</div></section>
+{% endblock %}

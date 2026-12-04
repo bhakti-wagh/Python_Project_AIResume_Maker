@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Create your account{% endblock %}
+{% block content %}
+<section class="auth-section"><div class="auth-card">
+  <a class="brand auth-brand" href="{{ url_for('dashboard.home') }}"><span class="brand-mark">C</span> CareerPilot</a>
+  <span class="eyebrow">A more focused job search</span><h1>Create your account</h1><p class="muted">Save your resume analysis and keep applications organized.</p>
+  <form method="post" class="form-stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Full name<input type="text" name="name" autocomplete="name" required minlength="2" maxlength="80" placeholder="Alex Morgan"></label>
+    <label>Email address<input type="email" name="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label>
+    <label>Password<input type="password" name="password" autocomplete="new-password" required minlength="8" aria-describedby="password-help"><small id="password-help" class="field-help">Use at least 8 characters.</small></label>
+    <button class="button button-primary button-full" type="submit">Create account <span>→</span></button>
+  </form>
+  <p class="auth-switch">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+</div></section>
+{% endblock %}

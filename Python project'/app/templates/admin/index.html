@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<section class="page-section"><div class="container">
+  <div class="page-heading"><span class="eyebrow">Administration</span><h1>Platform overview</h1><p>Manage job listings and review application activity.</p></div>
+  <div class="stat-grid admin-stats"><article class="stat-card"><span class="stat-label">Registered accounts</span><strong>{{ user_count }}</strong></article><article class="stat-card"><span class="stat-label">Active job listings</span><strong>{{ job_count }}</strong></article><article class="stat-card"><span class="stat-label">Tracked applications</span><strong>{{ application_count }}</strong></article></div>
+  <section class="panel admin-form-panel"><div class="panel-heading"><div><h2>Post a new job</h2><p>Share a role with candidates using clear requirements.</p></div></div>
+    <form method="post" action="{{ url_for('admin.create_job_route') }}" class="admin-job-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>Job title<input name="title" required maxlength="100"></label><label>Company<input name="company" required maxlength="100"></label><label>Location<input name="location" required maxlength="100"></label>
+      <label>Job type<select name="job_type" required>{% for kind in ['Full-time','Part-time','Internship','Contract'] %}<option>{{ kind }}</option>{% endfor %}</select></label>
+      <label class="form-wide">Description<textarea name="description" rows="4" required minlength="30" maxlength="5000"></textarea></label>
+      <label class="form-wide">Skills <small class="field-help">Separate skills with commas</small><input name="skills" required placeholder="Python, SQL, Communication"></label>
+      <div class="form-wide"><button class="button button-primary" type="submit">Publish job listing →</button></div>
+    </form>
+  </section>
+  <section class="panel"><div class="panel-heading"><div><h2>Job listings</h2><p>Remove a listing from candidate search when it is no longer available.</p></div></div>
+    {% if jobs %}<div class="table-wrap"><table><thead><tr><th>Role</th><th>Company</th><th>Location</th><th>Type</th><th>Action</th></tr></thead><tbody>{% for job in jobs %}<tr><td>{{ job.title }}</td><td>{{ job.company }}</td><td>{{ job.location }}</td><td>{{ job.job_type }}</td><td><form method="post" action="{{ url_for('admin.deactivate_job_route', job_id=job.id) }}" data-confirm="Remove this job from public search?"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="button button-danger button-small" type="submit">Deactivate</button></form></td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty-inline">No active job listings yet.</p>{% endif %}
+  </section>
+  <section class="panel"><div class="panel-heading"><div><h2>Candidate applications</h2><p>Update status as the hiring process progresses.</p></div></div>
+    {% if applications %}<div class="table-wrap"><table><thead><tr><th>Candidate</th><th>Role</th><th>Applied</th><th>Update status</th></tr></thead><tbody>{% for application in applications %}<tr><td>{{ application.user_name }}<small class="table-sub">{{ application.email }}</small></td><td>{{ application.job_title }}<small class="table-sub">{{ application.company }}</small></td><td>{{ application.applied_at[:10] }}</td><td><form method="post" action="{{ url_for('admin.update_status', application_id=application.id) }}" class="status-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><select name="status" aria-label="Application status">{% for status in statuses %}<option value="{{ status }}" {% if application.status == status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select><button class="button button-outline button-small" type="submit">Save</button></form></td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty-inline">No candidate applications yet.</p>{% endif %}
+  </section>
+</div></section>
+{% endblock %}

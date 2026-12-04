@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }}{% endblock %}
+{% block content %}
+<section class="page-section"><div class="container narrow">
+  <a class="back-link" href="{{ url_for('jobs.index') }}">← Browse all jobs</a>
+  <article class="panel job-detail">
+    <div class="job-detail-top"><div class="company-icon company-icon-large">{{ job.company[0] }}</div><div><span class="eyebrow">{{ job.company }}</span><h1>{{ job.title }}</h1><p class="job-company">{{ job.location }} <span>·</span> {{ job.job_type }}</p></div></div>
+    <div class="job-description"><h2>About the role</h2><p>{{ job.description }}</p><h2>Skills and qualifications</h2><div class="skill-cloud">{% for skill in skills %}<span class="skill-tag">{{ skill }}</span>{% endfor %}</div>
+      {% if resume %}<div class="missing-skills"><strong>Skills to develop:</strong> {% if missing_skills %}{{ missing_skills|join(', ') }}{% else %}Your detected skills cover this listing's skill requirements.{% endif %}</div>{% endif %}
+    </div>
+    {% if session.get('user_id') %}
+      <form method="post" action="{{ url_for('jobs.apply', job_id=job.id) }}" class="apply-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        {% if resumes %}<label class="resume-select">Attach a resume<select name="resume_id">{% for resume in resumes %}<option value="{{ resume.id }}" {% if loop.first %}selected{% endif %}>{{ resume.original_filename }}</option>{% endfor %}</select></label>{% else %}<p class="muted">Your application will be tracked. <a href="{{ url_for('resumes.upload') }}">Upload a resume</a> to attach one.</p>{% endif %}
+        <button class="button button-primary" type="submit">Track my application <span>→</span></button>
+      </form>
+    {% else %}<div class="apply-cta"><p>Sign in to track your application for this role.</p><a class="button button-primary" href="{{ url_for('auth.login') }}">Sign in to continue →</a></div>{% endif %}
+  </article>
+</div></section>
+{% endblock %}

@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+database/*.sqlite3
+database/*.db
+uploads/*
+!uploads/.gitkeep
+!uploads/README.txt
+instance/
+.pytest_cache/

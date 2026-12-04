@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Application tracker{% endblock %}
+{% block content %}
+<section class="page-section"><div class="container">
+  <div class="page-heading heading-with-action"><div><span class="eyebrow">Keep your momentum</span><h1>Application tracker</h1><p>All the roles you’ve applied for, together in one view.</p></div><a class="button button-primary" href="{{ url_for('jobs.index') }}">Explore open jobs →</a></div>
+  {% if applications %}<div class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>Role</th><th>Company &amp; location</th><th>Resume</th><th>Date applied</th><th>Status</th></tr></thead><tbody>{% for item in applications %}<tr><td><a class="table-link" href="{{ url_for('jobs.detail', job_id=item.job_id) }}">{{ item.title }}</a></td><td>{{ item.company }}<small class="table-sub">{{ item.location }}</small></td><td>{{ item.original_filename or 'Not attached' }}</td><td>{{ item.applied_at[:10] }}</td><td><span class="status-pill status-{{ item.status|lower }}">{{ item.status }}</span></td></tr>{% endfor %}</tbody></table></div></div>
+  {% else %}<div class="panel"><div class="empty-state"><span class="empty-icon">↗</span><h2>Your next opportunity is out there</h2><p>When you apply to a role, it will appear here for easy tracking.</p><a class="button button-primary" href="{{ url_for('jobs.index') }}">Explore open jobs</a></div></div>{% endif %}
+</div></section>
+{% endblock %}

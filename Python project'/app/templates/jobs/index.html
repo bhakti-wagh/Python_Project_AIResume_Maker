@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Find jobs{% endblock %}
+{% block content %}
+<section class="page-section"><div class="container">
+  <div class="page-heading"><span class="eyebrow">Explore opportunities</span><h1>Find a role that fits.</h1><p>Search open roles by title, company, location, or skill.</p></div>
+  <form method="get" class="search-panel">
+    <label class="search-field"><span>⌕</span><input type="search" name="q" value="{{ search }}" placeholder="Role, company, or skill"></label>
+    <label class="search-field"><span>⌖</span><input type="text" name="location" value="{{ location }}" placeholder="Location"></label>
+    <label class="select-field"><span class="sr-only">Job type</span><select name="type"><option value="">All job types</option>{% for option in ['Full-time','Part-time','Internship','Contract'] %}<option value="{{ option }}" {% if job_type == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
+    <button class="button button-primary" type="submit">Search roles</button>
+  </form>
+  {% if not session.get('user_id') %}<div class="inline-notice">Sign in and upload your resume to see role match scores. <a href="{{ url_for('auth.login') }}">Sign in →</a></div>{% elif entries and not entries[0].score %}<div class="inline-notice">Want match scores? <a href="{{ url_for('resumes.upload') }}">Upload a resume →</a></div>{% endif %}
+  <div class="results-heading"><h2>{{ entries|length }} role{% if entries|length != 1 %}s{% endif %} found</h2>{% if entries and entries[0].score is not none %}<span class="muted">Sorted by your resume match</span>{% endif %}</div>
+  {% if entries %}<div class="job-list">{% for entry in entries %}<article class="job-card"><div class="company-icon">{{ entry.job['company'][0] }}</div><div class="job-main"><div class="job-title-row"><h3><a href="{{ url_for('jobs.detail', job_id=entry.job['id']) }}">{{ entry.job['title'] }}</a></h3>{% if entry.score is not none %}<span class="match-percent">{{ entry.score }}% match</span>{% endif %}</div><p class="job-company">{{ entry.job['company'] }} <span>·</span> {{ entry.job['location'] }}</p><div class="job-meta"><span>{{ entry.job['job_type'] }}</span><span>Posted {{ entry.job['posted_at'][:10] }}</span></div><div class="skill-chips">{% for skill in entry.skills[:5] %}<span>{{ skill }}</span>{% endfor %}</div>{% if resume and entry.missing_skills %}<p class="missing-skills"><strong>Skills to develop:</strong> {{ entry.missing_skills|join(', ') }}</p>{% endif %}</div><a class="button button-outline button-small job-open" href="{{ url_for('jobs.detail', job_id=entry.job['id']) }}">View role</a></article>{% endfor %}</div>
+  {% else %}<div class="panel"><div class="empty-state"><span class="empty-icon">⌕</span><h2>No roles match those filters</h2><p>Try a different title, location, or job type.</p><a class="text-link" href="{{ url_for('jobs.index') }}">Clear search →</a></div></div>{% endif %}
+</div></section>
+{% endblock %}
